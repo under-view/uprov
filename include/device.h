@@ -538,7 +538,7 @@ uprov_device_get_sizeof (void);
  *               	<number>  - for bytes
  *
  * @returns
- *	on success: string to byte conversion
+ *	on success: String to byte conversion
  *	on failure: (size_t)-1
  */
 size_t

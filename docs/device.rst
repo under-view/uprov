@@ -854,7 +854,7 @@ uprov_device_destroy
 		* - device
 		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
 
-=========================================================================================================================================A
+=========================================================================================================================================
 
 ==========================
 uprov_device_destroy_parts
@@ -873,7 +873,7 @@ uprov_device_destroy_parts
 		* - device
 		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
 
-=========================================================================================================================================A
+=========================================================================================================================================
 
 =======================
 uprov_device_get_sizeof
@@ -889,6 +889,35 @@ uprov_device_get_sizeof
 	Returns:
 		| **on success:** sizeof(``struct`` :c:struct:`uprov_device`)
 		| **on failure:** sizeof(``struct`` :c:struct:`uprov_device`)
+
+=========================================================================================================================================
+
+=========================
+uprov_device_str_to_bytes
+=========================
+
+.. c:function:: size_t uprov_device_str_to_bytes(char *size);
+
+| Returns size in bytes after
+| converting caller passed string.
+
+	.. list-table::
+		:header-rows: 1
+
+		* - Param
+		  - Decription
+		* - size
+		  - | Must pass string to convert to bytes
+		    |
+		    | Accepted Formats:
+		    |		<number>G - for gigabytes
+		    |		<number>M - for megabytes
+		    |		<number>K - for kilobytes
+		    |		<number>  - for bytes
+
+	Returns:
+		| **on success:** String to byte conversion
+		| **on failure:** ``(size_t)-1``
 
 =========================================================================================================================================
 
