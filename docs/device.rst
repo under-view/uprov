@@ -875,6 +875,23 @@ uprov_device_destroy_parts
 
 =========================================================================================================================================A
 
+=======================
+uprov_device_get_sizeof
+=======================
+
+.. c:function:: int uprov_device_get_sizeof(void);
+
+| Returns size of the internal structure. So,
+| if caller decides to allocate memory outside
+| of API interface they know the exact amount
+| of bytes.
+
+	Returns:
+		| **on success:** sizeof(``struct`` :c:struct:`uprov_device`)
+		| **on failure:** sizeof(``struct`` :c:struct:`uprov_device`)
+
+=========================================================================================================================================
+
 .. _calloc(3): https://www.man7.org/linux/man-pages/man3/malloc.3.html
 .. _free(3): https://www.man7.org/linux/man-pages/man3/free.3.html
 .. _GPT_fdisk#Partition_type: https://wiki.archlinux.org/title/GPT_fdisk#Partition_type
