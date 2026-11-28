@@ -837,6 +837,44 @@ uprov_device_get_part_type_code_string
 
 =========================================================================================================================================
 
+====================
+uprov_device_destroy
+====================
+
+.. c:function:: void uprov_device_destroy(struct uprov_device *device);
+
+| Frees any allocated memory and closes FD's (if open)
+| created after :c:func:`uprov_device_create` call.
+
+	.. list-table::
+		:header-rows: 1
+
+		* - Param
+	          - Decription
+		* - device
+		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
+
+=========================================================================================================================================A
+
+==========================
+uprov_device_destroy_parts
+==========================
+
+.. c:function:: void uprov_device_destroy_parts(struct uprov_device *device);
+
+| Zero's out memory storing data related
+| to the current partition table.
+
+	.. list-table::
+		:header-rows: 1
+
+		* - Param
+	          - Decription
+		* - device
+		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
+
+=========================================================================================================================================A
+
 .. _calloc(3): https://www.man7.org/linux/man-pages/man3/malloc.3.html
 .. _free(3): https://www.man7.org/linux/man-pages/man3/free.3.html
 .. _GPT_fdisk#Partition_type: https://wiki.archlinux.org/title/GPT_fdisk#Partition_type
