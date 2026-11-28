@@ -1,3 +1,5 @@
+tests_dir = meson.current_source_dir()
+
 libcmocka = dependency('cmocka', required: true)
 
 progs = [
@@ -14,6 +16,13 @@ foreach p : progs
 
   if p == 'test-cmdline.c'
     test_exec_fs += cmdline_src
+  endif
+
+  if p == 'test-device.c'
+    pargs += [
+      '-DMBR_DISK_CONFIG="@0@/mbr-disk.txt"'.format(tests_dir),
+      '-DGPT_DISK_CONFIG="@0@/gpt-disk.txt"'.format(tests_dir)
+    ]
   endif
 
   exec = executable(exec_name,
