@@ -455,8 +455,8 @@ uprov_device_get_part_partlabel (struct uprov_device *device,
 
 /*
  * @brief Returns type code given to a partition
- *        in unsigned integer format. Used for both
- *        MBR and GPT disk.
+ *        in unsigned integer format. Only used if
+ *        the disk is MBR.
  *
  * @param device     - Pointer to a valid struct uprov_device.
  * @param part_index - Must pass valid partition index value.
