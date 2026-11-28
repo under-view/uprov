@@ -1195,6 +1195,7 @@ uprov_device_get_part_logical (struct uprov_device *device,
                                const size_t part_index)
 {
 	if (!device || \
+	    p_uprov_device_check_mbr(device) || \
 	    p_uprov_device_check_part_index(device, part_index))
 	{
 		return UINT8_MAX;
@@ -1209,6 +1210,7 @@ uprov_device_get_part_extended (struct uprov_device *device,
                                 const size_t part_index)
 {
 	if (!device || \
+	    p_uprov_device_check_mbr(device) || \
 	    p_uprov_device_check_part_index(device, part_index))
 	{
 		return UINT8_MAX;
