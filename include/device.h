@@ -473,8 +473,8 @@ uprov_device_get_part_type_code (struct uprov_device *device,
 
 /*
  * @brief Returns the partitions type code
- *        in string format. Only for both
- *        MBR and GPT disk.
+ *        in string format. Only used if
+ *        the disk is GPT.
  *
  * @param device     - Pointer to a valid struct uprov_device.
  * @param part_index - Must pass valid partition index value.

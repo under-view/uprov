@@ -811,6 +811,32 @@ uprov_device_get_part_type_code
 
 =========================================================================================================================================
 
+======================================
+uprov_device_get_part_type_code_string
+======================================
+
+.. c:function:: const char *uprov_device_get_part_type_code_string(struct uprov_device *device, const size_t part_index);
+
+| Returns the partitions type code
+| in string format. Only used if
+| the disk is GPT.
+
+	.. list-table::
+		:header-rows: 1
+
+		* - Param
+		  - Decription
+		* - device
+		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
+		* - part_index
+		  - | Must pass valid partition index value.
+
+	Returns:
+		| **on success:** Partition type code in string format
+		| **on failure:** ``NULL``
+
+=========================================================================================================================================
+
 .. _calloc(3): https://www.man7.org/linux/man-pages/man3/malloc.3.html
 .. _free(3): https://www.man7.org/linux/man-pages/man3/free.3.html
 .. _GPT_fdisk#Partition_type: https://wiki.archlinux.org/title/GPT_fdisk#Partition_type
