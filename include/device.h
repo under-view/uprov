@@ -426,7 +426,7 @@ uprov_device_get_part_fstype (struct uprov_device *device,
  * @param part_index - Must pass valid partition index value.
  *
  * @returns
- * 	on success: File system type in string format
+ * 	on success: File system label in string format
  * 	on failure: NULL
  */
 UDO_API
