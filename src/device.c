@@ -270,6 +270,13 @@ p_device_create_with_fdisk (struct uprov_device *device,
 
 	fdisk.dev_assign = 1;
 
+	lb = fdisk_get_label(fdisk.ctx, NULL);
+	if (!lb) {
+		udo_log_warning("No disk label found. Must be an empty file.\n");
+		p_device_fdisk_destroy(&fdisk);
+		return 0;
+	}
+
 	err = fdisk_get_partitions(fdisk.ctx, &(fdisk.table));
 	if (err != 0) {
 		udo_log_error("fdisk_get_partitions('%s') failed\n", device->fname);
@@ -277,12 +284,10 @@ p_device_create_with_fdisk (struct uprov_device *device,
 		return -1;
 	}
 
+	gpt = UDO_STRTOU(device->ptable_type);
 	device->sector_sz = fdisk_get_sector_size(fdisk.ctx);
 	device->part_count = fdisk_table_get_nents(fdisk.table);
-
-	lb = fdisk_get_label(fdisk.ctx, NULL);
 	strncpy(device->ptable_type, fdisk_label_get_name(lb), TABLE_TYPE_MAX-1);
-	gpt = UDO_STRTOU(device->ptable_type);
 
 	for (p = 0; p < device->part_count; p++) {
 		fdisk.part = fdisk_table_get_partition_by_partno(fdisk.table, p);
@@ -352,9 +357,7 @@ uprov_device_create (struct uprov_device *p_device,
                      const char *fname,
                      const uint32_t ask_type)
 {
-	struct stat sb;
-
-	int ret = -1, fd = -1, err = -1;
+	int ret = -1;
 
 	struct uprov_device *device = p_device;
 
@@ -373,27 +376,6 @@ uprov_device_create (struct uprov_device *p_device,
 
 	strncpy(&(device->fname[0]), fname, UDO_FILE_PATH_MAX - 1);
 	device->fname_end = strnlen(device->fname, UDO_FILE_PATH_MAX);
-
-	fd = open(device->fname, O_RDWR);
-	if (fd == -1) {
-		udo_log_error("open: %s\n", strerror(errno));
-		return NULL;
-	}
-
-	err = fstat(fd, &sb);
-	if (err == -1) {
-		udo_log_error("fstat: %s\n", strerror(errno));
-		uprov_device_destroy(device);
-		close(fd);
-		return NULL;
-	}
-
-	if ((sb.st_mode & S_IFMT) != S_IFBLK) {
-		close(fd);
-		return device;
-	}
-
-	close(fd);
 
 	ret = p_device_create_with_fdisk(device, ask_type);
 	if (ret == -1) {
