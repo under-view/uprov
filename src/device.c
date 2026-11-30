@@ -245,8 +245,6 @@ p_device_create_with_fdisk (struct uprov_device *device,
 	uint8_t gpt;
 	int err = -1;
 
-	struct stat sb;
-
 	struct p_device_fdisk fdisk;
 
 	struct fdisk_label *lb = NULL;
@@ -254,22 +252,6 @@ p_device_create_with_fdisk (struct uprov_device *device,
 	char *fstype = NULL, *fslabel = NULL, *partlabel = NULL;
 
 	memset(&fdisk, 0, sizeof(struct p_device_fdisk));
-
-	device->fname_fd = open(device->fname, O_RDWR);
-	if (device->fname_fd == -1) {
-		udo_log_error("open: %s\n", strerror(errno));
-		p_device_fdisk_destroy(&fdisk);
-		return -1;
-	}
-
-	err = fstat(device->fname_fd, &sb);
-	if (err == -1) {
-		udo_log_error("fstat: %s\n", strerror(errno));
-		return -1;
-	}
-
-	if ((sb.st_mode & S_IFMT) != S_IFBLK)
-		return 0;
 
 	fdisk.ctx = fdisk_new_context();
 	if (!(fdisk.ctx)) {
@@ -373,7 +355,9 @@ uprov_device_create (struct uprov_device *p_device,
                      const char *fname,
                      const uint32_t ask_type)
 {
-	int ret = -1;
+	struct stat sb;
+
+	int ret = -1, fd = -1, err = -1;
 
 	struct uprov_device *device = p_device;
 
@@ -392,6 +376,27 @@ uprov_device_create (struct uprov_device *p_device,
 
 	strncpy(&(device->fname[0]), fname, UDO_FILE_PATH_MAX - 1);
 	device->fname_end = strnlen(device->fname, UDO_FILE_PATH_MAX);
+
+	fd = open(device->fname, O_RDWR);
+	if (fd == -1) {
+		udo_log_error("open: %s\n", strerror(errno));
+		return NULL;
+	}
+
+	err = fstat(fd, &sb);
+	if (err == -1) {
+		udo_log_error("fstat: %s\n", strerror(errno));
+		uprov_device_destroy(device);
+		close(fd);
+		return NULL;
+	}
+
+	if ((sb.st_mode & S_IFMT) != S_IFBLK) {
+		close(fd);
+		return device;
+	}
+
+	close(fd);
 
 	ret = p_device_create_with_fdisk(device, ask_type);
 	if (ret == -1) {
@@ -1330,8 +1335,6 @@ uprov_device_destroy (struct uprov_device *device)
 {
 	if (!device)
 		return;
-
-	close(device->fname_fd);
 
 	if (device->free) {
 		free(device);
