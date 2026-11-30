@@ -281,11 +281,9 @@ p_device_create_with_fdisk (struct uprov_device *device,
 	fdisk_disable_dialogs(fdisk.ctx, 1);
 	fdisk_set_ask(fdisk.ctx, p_device_ask_callback, NULL);
 
-	err = fdisk_assign_device_by_fd(fdisk.ctx, \
-		device->fname_fd, device->fname, 0);
+	err = fdisk_assign_device(fdisk.ctx, device->fname, 0);
 	if (err < 0) {
-		udo_log_error("fdisk_assign_device_by_fd('%d','%s') failed\n", \
-		              device->fname_fd, device->fname);
+		udo_log_error("fdisk_assign_device('%s') failed\n", device->fname);
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
@@ -717,12 +715,10 @@ uprov_device_repart_wholedisk (struct uprov_device *device,
 		return -1;
 	}
 
-	err = fdisk_assign_device_by_fd(fdisk.ctx, \
-		device->fname_fd, device->fname, 0);
+	err = fdisk_assign_device(fdisk.ctx, device->fname, 0);
 	if (err < 0) {
 		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
-			"fdisk_assign_device_by_fd('%d','%s') failed.", \
-			device->fname_fd, device->fname);
+			"fdisk_assign_device('%s') failed.", device->fname);
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
@@ -840,12 +836,10 @@ uprov_device_repart_part (struct uprov_device *device,
 	fdisk_disable_dialogs(fdisk.ctx, 1);
 	fdisk_set_ask(fdisk.ctx, p_device_ask_callback, NULL);
 
-	err = fdisk_assign_device_by_fd(fdisk.ctx, \
-		device->fname_fd, device->fname, 0);
+	err = fdisk_assign_device(fdisk.ctx, device->fname, 0);
 	if (err < 0) {
 		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
-			"fdisk_assign_device_by_fd('%d','%s') failed", \
-			device->fname_fd, device->fname);
+			"fdisk_assign_device('%s') failed", device->fname);
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
