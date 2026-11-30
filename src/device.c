@@ -102,7 +102,6 @@ struct uprov_device_part
  *                       destroying the context.
  * @member parts       - Array of partitions for the given @fname.
  * @member fname       - File name of file to repartition in string format.
- * @member fname_fd    - @fname open file descriptor.
  * @member fname_end   - Keeps track of end of fname string. Used to
  *                       acquire current partition name and reset
  *                       to acquire file name.
@@ -118,7 +117,6 @@ struct uprov_device
 	uint8_t                     free;
 	struct uprov_device_part    parts[PARTITIONS_MAX];
 	char                        fname[PART_NAME_MAX];
-	int                         fname_fd;
 	int                         fname_end;
 	char                        ptable_type[TABLE_TYPE_MAX];
 	uint16_t                    sector_sz;
@@ -274,8 +272,7 @@ p_device_create_with_fdisk (struct uprov_device *device,
 
 	err = fdisk_get_partitions(fdisk.ctx, &(fdisk.table));
 	if (err != 0) {
-		udo_log_error("fdisk_get_partitions('%d','%s') failed\n", \
-		              device->fname_fd, device->fname);
+		udo_log_error("fdisk_get_partitions('%s') failed\n", device->fname);
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
@@ -932,16 +929,6 @@ uprov_device_get_fname (struct uprov_device *device)
 	*(((char*)device->fname)+device->fname_end) = '\0';
 
 	return device->fname;
-}
-
-
-int
-uprov_device_get_fname_fd (struct uprov_device *device)
-{
-	if (!device)
-		return -1;
-
-	return device->fname_fd;
 }
 
 

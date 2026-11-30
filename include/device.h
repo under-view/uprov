@@ -152,22 +152,6 @@ uprov_device_get_fname (struct uprov_device *device);
 
 
 /*
- * @brief Returns file descriptor associated
- *        with open file passed to uprov_device_create(3)
- *        function.
- *
- * @param device - Pointer to a valid struct uprov_device.
- *
- * @returns
- *	on success: Open file descriptor
- *	on failure: -1
- */
-UDO_API
-int
-uprov_device_get_fname_fd (struct uprov_device *device);
-
-
-/*
  * @brief Returns partition table type in string format.
  *
  * @param device - Pointer to a valid struct uprov_device.

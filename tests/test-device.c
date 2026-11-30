@@ -276,24 +276,6 @@ test_device_get_fname (void UDO_UNUSED **state)
 
 
 static void UDO_UNUSED
-test_device_get_fname_fd (void UDO_UNUSED **state)
-{
-	int fd = -1;
-	struct uprov_device *device = NULL;
-
-	device = p_device_create_mbr_disk();
-	assert_non_null(device);
-
-	fd = uprov_device_get_fname_fd(device);
-	assert_int_not_equal(fd, -1);
-
-	uprov_device_destroy(device);
-
-	remove(DISK_FILE);
-}
-
-
-static void UDO_UNUSED
 test_device_get_ptable_type (void UDO_UNUSED **state)
 {
 	const char *ptable_type = NULL;
@@ -941,7 +923,6 @@ main (void)
 		cmocka_unit_test(test_device_repart_wholedisk),
 		cmocka_unit_test(test_device_repart_part),
 		cmocka_unit_test(test_device_get_fname),
-		cmocka_unit_test(test_device_get_fname_fd),
 		cmocka_unit_test(test_device_get_ptable_type),
 		cmocka_unit_test(test_device_get_sector_sz),
 		cmocka_unit_test(test_device_get_part_count),

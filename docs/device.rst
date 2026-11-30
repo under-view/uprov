@@ -35,7 +35,6 @@ Functions
 #. :c:func:`uprov_device_repart_wholedisk`
 #. :c:func:`uprov_device_repart_part`
 #. :c:func:`uprov_device_get_fname`
-#. :c:func:`uprov_device_get_fname_fd`
 #. :c:func:`uprov_device_get_ptable_type`
 #. :c:func:`uprov_device_get_sector_sz`
 #. :c:func:`uprov_device_get_part_count`
@@ -148,7 +147,6 @@ uprov_device (private)
 		uint8_t free;
 		struct uprov_device_part parts[PARTITIONS_MAX];
 		char fname[PART_NAME_MAX];
-		int fname_fd;
 		int fname_end;
 		char ptable_type[TABLE_TYPE_MAX];
 		uint16_t sector_sz;
@@ -169,9 +167,6 @@ uprov_device (private)
 
 	:c:member:`fname`
 		| File name of file to repartition in string format.
-
-	:c:member:`fname_fd`
-		| ``fname`` open file descriptor.
 
 	:c:member:`fname_end`
 		| Keeps track of end of fname string. Used to
@@ -336,30 +331,6 @@ uprov_device_get_fname
 	Returns:
 		| **on success:** Absolute path to partitioned file
 		| **on failure:** ``NULL``
-
-=========================================================================================================================================
-
-=========================
-uprov_device_get_fname_fd
-=========================
-
-.. c:function:: int uprov_device_get_fname_fd(struct uprov_device *device);
-
-| Returns file descriptor associated
-| with open file passed to :c:func:`uprov_device_create`
-| function.
-
-	.. list-table::
-		:header-rows: 1
-
-		* - Param
-		  - Decription
-		* - device
-		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
-
-	Returns:
-		| **on success:** Open file descriptor
-		| **on failure:** -1
 
 =========================================================================================================================================
 
