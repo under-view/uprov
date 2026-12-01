@@ -515,6 +515,7 @@ p_device_parse_part_string (struct uprov_device *device,
 				continue;
 			default:
 				word += *part_string;
+				part_string++;
 				break;
 		}
 
@@ -529,7 +530,6 @@ p_device_parse_part_string (struct uprov_device *device,
 				memcpy(&(device->ptable_type[0]),"gpt",sizeof("gpt"));
 				break;
 			case 369: /* PART: */
-				part_string++; /* Remove ':' character */
 				p_device_create_part(device, mbr, part_string, \
 					part_index, &len, &extended_found);
 
@@ -545,8 +545,6 @@ p_device_parse_part_string (struct uprov_device *device,
 			default:
 				break;
 		}
-
-		part_string++;
 	}
 
 	return 0;
