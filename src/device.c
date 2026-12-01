@@ -405,9 +405,8 @@ uprov_device_create (struct uprov_device *p_device,
 static int
 p_device_create_part (struct uprov_device *device,
                       const uint8_t mbr,
-                      const char *part_string,
+                      const char **ret_part_string,
                       size_t *part_index,
-                      uint16_t *len,
                       uint8_t *extended_found)
 {
 	char temp[1<<10];
@@ -418,10 +417,9 @@ p_device_create_part (struct uprov_device *device,
 
 	struct uprov_device_part *part = NULL;
 
-	*len = 0;
+	const char *part_string = *ret_part_string;
 
 	while (*part_string != '\n') {
-		*len += 1;
 
 		switch (*part_string) {
 			case ' ':
@@ -494,6 +492,8 @@ p_device_create_part (struct uprov_device *device,
 		part_string++;
 	}
 
+	*ret_part_string = part_string;
+
 	return 0;
 }
 
@@ -503,7 +503,7 @@ p_device_parse_part_string (struct uprov_device *device,
                             const char *part_string,
                             size_t *part_index)
 {
-	uint16_t word = 0, len = 0;
+	uint16_t word = 0;
 
 	uint8_t mbr = 0, extended_found = 0;
 
@@ -530,13 +530,12 @@ p_device_parse_part_string (struct uprov_device *device,
 				memcpy(&(device->ptable_type[0]),"gpt",sizeof("gpt"));
 				break;
 			case 369: /* PART: */
-				p_device_create_part(device, mbr, part_string, \
-					part_index, &len, &extended_found);
+				p_device_create_part(device, mbr, &part_string, \
+					part_index, &extended_found);
 
 				if (part_index) /* Only want to iterate 1 partition */
 					return 0;
 
-				part_string = ((char*)part_string + len);
 				word = 0;
 				break;
 			case 498: /* PTABLE: */
