@@ -42,40 +42,33 @@
 
 static const char \
 UDO_UNUSED \
-p_device_create_gpt_disk_str[] = \
-	"PTABLE: gpt\n" \
-	"PART: 1:2048:2048:21686148-6449-6E6F-744E-656564454649:none:BIOS_BOOT:\n" \
-	"PART: 2:4096:98304:C12A7328-F81F-11D2-BA4B-00A0C93EC93B:vfat:EFI_SYSTEM:\n" \
-	"PART: 3:102400:159744:0FC63DAF-8483-4772-8E79-3D69D8477DE4:ext4:GRUB_DATA:\n" \
-	"PART: 4:262144:159744:0FC63DAF-8483-4772-8E79-3D69D8477DE4:ext4:ROOTFS:\n" \
-	;
-
-
-static const char \
-UDO_UNUSED \
 p_device_repart_gpt_disk_str[] = \
 	"PART: 3:102400:159744:C12A7328-F81F-11D2-BA4B-00A0C93EC93B:vfat:GRUB_DATA:" \
 	;
-
-
-static const char \
-UDO_UNUSED \
-p_device_create_mbr_disk_str[] = \
-	"PTABLE: mbr\n" \
-	"PART: 1:2048:98304:83:ext4:LABEL_ONE:\n" \
-	"PART: 2:100352:10485760:ef:vfat:LABEL_TWO:\n" \
-	"PART: 3:10586112:10485760:83:vfat:LABEL_THREE:\n" \
-	"PART: 4:21071872:12482560:85:EXTENDED:NULL:\n" \
-	"PART: 5:21073920:4194304:83:extra:LABEL_FOUR:\n" \
-	"PART: 6:25268224:6291456:83:extra:LABEL_FIVE:\n" \
-	;
-
 
 static const char \
 UDO_UNUSED \
 p_device_repart_mbr_disk_str[] = \
 	"PART: 1:2048:98304:83:vfat:LABEL_TWO:" \
 	;
+
+
+static struct udo_file_ops *
+p_device_open_file (const char *fname)
+{
+	struct udo_file_ops *flops = NULL;
+
+	struct udo_file_ops_create_info file_info;
+
+	memset(&file_info, 0, sizeof(file_info));
+
+	file_info.fname = fname;
+	flops = udo_file_ops_create(NULL, &file_info);
+	if (!flops)
+		return NULL;
+
+	return flops;
+}
 
 
 static int
@@ -105,6 +98,8 @@ p_device_create_mbr_disk (void)
 {
 	int err = -1;
 
+	struct udo_file_ops *flops = NULL;
+
 	struct uprov_device *device = NULL;
 
 	const uint32_t ask_type = FDISK_ASKTYPE_NONE;
@@ -124,11 +119,20 @@ p_device_create_mbr_disk (void)
 	if (!device)
 		return NULL;
 
-	err = uprov_device_repart_wholedisk(device, p_device_create_mbr_disk_str, ask_type);
-	if (err == -1) {
+	flops = p_device_open_file(MBR_DISK_CONFIG);
+	if (!flops) {
 		uprov_device_destroy(device);
 		return NULL;
 	}
+
+	err = uprov_device_repart_wholedisk(device, udo_file_ops_get_data(flops, 0), ask_type);
+	if (err == -1) {
+		udo_file_ops_destroy(flops, 0);
+		uprov_device_destroy(device);
+		return NULL;
+	}
+
+	udo_file_ops_destroy(flops, 0);
 
 	return device;
 }
@@ -138,6 +142,8 @@ static struct uprov_device *
 p_device_create_gpt_disk (struct uprov_device *p_device)
 {
 	int err = -1;
+
+	struct udo_file_ops *flops = NULL;
 
 	struct uprov_device *device = p_device;
 
@@ -162,11 +168,20 @@ p_device_create_gpt_disk (struct uprov_device *p_device)
 			return NULL;
 	}
 
-	err = uprov_device_repart_wholedisk(device, p_device_create_gpt_disk_str, ask_type);
-	if (err == -1) {
+	flops = p_device_open_file(GPT_DISK_CONFIG);
+	if (!flops) {
 		uprov_device_destroy(device);
 		return NULL;
 	}
+
+	err = uprov_device_repart_wholedisk(device, udo_file_ops_get_data(flops, 0), ask_type);
+	if (err == -1) {
+		udo_file_ops_destroy(flops, 0);
+		uprov_device_destroy(device);
+		return NULL;
+	}
+
+	udo_file_ops_destroy(flops, 0);
 
 	return device;
 }

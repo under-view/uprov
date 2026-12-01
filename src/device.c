@@ -410,11 +410,11 @@ p_device_create_part (struct uprov_device *device,
                       uint16_t *len,
                       uint8_t *extended_found)
 {
+	char temp[1<<10];
+
 	size_t part_num = 0;
 
 	int ti = 0, iter = 0;
-
-	char temp[FSTYPE_MAX];
 
 	struct uprov_device_part *part = NULL;
 
