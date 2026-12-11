@@ -125,6 +125,17 @@ Dependencies
 
 - python3-pip
 
+	- Install sphinx and dependencies.
+
+	.. code-block:: bash
+
+		# If you have the yocto SDK and have
+		# sourced the environment setup script.
+		# This part may be skipped.
+		$ sudo pip3 install -r docs/requirements.txt
+
+- Yocto SDK
+
 ==========
 Build Docs
 ==========
@@ -133,7 +144,6 @@ Build Docs
 
 	$ git clone https://github.com/under-view/uprov.git
 	$ cd uprov
-	$ sudo pip3 install -r docs/requirements.txt
 
 	# If no build directory exists
 	$ meson setup -Ddocs=true build
