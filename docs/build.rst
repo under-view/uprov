@@ -8,29 +8,66 @@ Dependencies
 
 For better dependency version control underview builds all packages required from source.
 
+=========================
+Acquire Yocto Project SDK
+=========================
+
+Pre-built SDK may be found in `libudo releases`_.
+
 =======================
-Underview Build Depends
+Build Yocto Project SDK
 =======================
 
-See `ubuild-depends (dependencies)`_ to get going. For this repo
-you only need the system dependencies.
+**Creating Docker Container**
 
-.. code-block::
+.. code-block:: bash
 
-	$ git clone https://github.com/under-view/ubuild-depends.git
-	$ source setenvars.sh
+	$ git clone https://github.com/under-view/ubuild-docker-images.git
 
-=================
-Yocto Project SDK
-=================
+	$ docker build --no-cache \
+               --tag "yp-ubuntu-24:latest" \
+               --build-arg "HOST_UID=$(id -u)" \
+               --build-arg "HOST_GID=$(id -g)" \
+               $(pwd)/containers/yocto-project/ubuntu-24.04
 
-Download SDK from `ubuild-depends (releases)`_
+**Enter Docker Container**
 
-.. code-block::
+.. code-block:: bash
 
-	$ ./x86_64-0.1.0-underview.sh
-	sdk # Folder to place libs
-	$ source environment-setup-zen1-underview-linux
+	$ echo > enter-container.sh <<EOF
+	#!/bin/bash
+
+	export DOCKER_IMAGE_NAME="yp-ubuntu-24:latest"
+	export WORKSPACE="$(pwd)/udoo-bolt"
+	mkdir -p $WORKSPACE
+	docker compose -f ubuild-docker-images/composes/default-compose.yaml run --rm development
+	EOF
+
+	$ chmod +x enter-container.sh
+	$ ./enter-container.sh
+
+**Setting up environment in container**
+
+.. code-block:: bash
+
+	# Cloning repos
+	$ curl "https://storage.googleapis.com/git-repo-downloads/repo" > repo
+	$ chmod a+x repo
+
+	$ ./repo init -u https://github.com/under-view/meta-udoo-bolt -b master -m sources.xml
+	$ ./repo sync
+
+**Building the SDK**
+
+.. code-block:: bash
+
+	$ setup-oe-env emmc
+
+	# Emmc wic may be built standalone
+	$ bitbake underview-devel
+
+	# SDK may be found in
+	tmp/deploy/sdk as a .sh file
 
 Meson
 ~~~~~
@@ -157,3 +194,4 @@ Build Docs
 .. _ubuild-depends (dependencies): https://github.com/under-view/ubuild-depends#dependencies
 .. _ubuild-depends (releases): https://github.com/under-view/ubuild-depends/releases
 .. _The C Domain: https://www.sphinx-doc.org/en/master/usage/restructuredtext/domains.html#the-c-domain
+.. _libudo releases: https://github.com/under-view/libudo/releases
