@@ -30,10 +30,6 @@ extensions = [
     'sphinx_rtd_theme',
 ]
 
-# https://hawkmoth.readthedocs.io/en/latest/extension.html
-# For autodocumenting C code
-extensions.append('hawkmoth')
-
 # Add any paths that contain templates here, relative to this directory.
 templates_path = []
 
