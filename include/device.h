@@ -523,6 +523,7 @@ uprov_device_destroy_parts (struct uprov_device *device);
  *	on success: sizeof(struct uprov_device)
  *	on failure: sizeof(struct uprov_device)
  */
+UDO_API
 int
 uprov_device_get_sizeof (void);
 
@@ -543,6 +544,7 @@ uprov_device_get_sizeof (void);
  *	on success: String to byte conversion
  *	on failure: (size_t)-1
  */
+UDO_API
 size_t
 uprov_device_str_to_bytes (char *size);
 
