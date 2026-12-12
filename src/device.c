@@ -884,6 +884,80 @@ uprov_device_repart_part (struct uprov_device *device,
 	return 0;
 }
 
+
+int
+uprov_device_repart_last (struct uprov_device *device,
+                          const uint32_t ask_type)
+{
+	int err;
+	size_t part_index;
+	uint64_t total_sectors = 0;
+	struct p_device_fdisk fdisk;
+
+	if (!device) {
+		udo_log_error("Incorrect data passed\n");
+		return -1;
+	}
+
+	memset(&fdisk, 0, sizeof(fdisk));
+
+	fdisk.ctx = fdisk_new_context();
+	if (!(fdisk.ctx)) {
+		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
+				"fdisk_new_context failed");
+		return -1;
+	}
+
+	fdisk.part = fdisk_new_partition();
+	if (!(fdisk.part)) {
+		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
+			"Failed to get new partition context.");
+		p_device_fdisk_destroy(&fdisk);
+		return -1;
+	}
+
+	fdisk_init_debug(ask_type);
+	fdisk_disable_dialogs(fdisk.ctx, 1);
+	fdisk_set_ask(fdisk.ctx, p_device_ask_callback, NULL);
+
+	err = fdisk_assign_device(fdisk.ctx, device->fname, 0);
+	if (err < 0) {
+		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
+			"fdisk_assign_device('%s') failed", device->fname);
+		p_device_fdisk_destroy(&fdisk);
+		return -1;
+	}
+
+	/* Protects MBR & GPT sectors from being wiped */
+	part_index = device->part_count - 1;
+	fdisk_enable_bootbits_protection(fdisk.ctx, 1);
+	fdisk_partition_get_max_size(fdisk.ctx, part_index, &total_sectors);
+
+	/* Defaults */
+	fdisk_partition_size_explicit(fdisk.part, 1);
+	fdisk_partition_set_size(fdisk.part, total_sectors);
+
+	err = fdisk_set_partition(fdisk.ctx, part_index, fdisk.part);
+	if (err) {
+		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
+				  "fdisk_set_partition: failed " \
+		                  "to resize last partition '%d'", \
+		                  part_index+1);
+		p_device_fdisk_destroy(&fdisk);
+		return -1;
+	}
+
+	err = fdisk_write_disklabel(fdisk.ctx);
+	if (err < 0) {
+		p_device_fdisk_destroy(&fdisk);
+		return -1;
+	}
+
+	p_device_fdisk_destroy(&fdisk);
+
+	return 0;
+}
+
 /****************************************
  * End of uprov_device_repart functions *
  ****************************************/
