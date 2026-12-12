@@ -263,6 +263,31 @@ test_device_repart_part (void UDO_UNUSED **state)
 	remove(DISK_FILE);
 }
 
+
+static void UDO_UNUSED
+test_device_repart_last (void UDO_UNUSED **state)
+{
+	int err = -1;
+
+	struct uprov_device *device = NULL;
+
+	device = p_device_create_mbr_disk();
+	assert_non_null(device);
+
+	err = uprov_device_repart_last(device, FDISK_ASKTYPE_NONE);
+	assert_int_equal(err, 0);
+
+	device = p_device_create_gpt_disk(device);
+	assert_non_null(device);
+
+	err = uprov_device_repart_last(device, FDISK_ASKTYPE_NONE);
+	assert_int_equal(err, 0);
+
+	uprov_device_destroy(device);
+
+	remove(DISK_FILE);
+}
+
 /***************************************
  * End of test_device_resize functions *
  ***************************************/
@@ -937,6 +962,7 @@ main (void)
 		cmocka_unit_test(test_device_create),
 		cmocka_unit_test(test_device_repart_wholedisk),
 		cmocka_unit_test(test_device_repart_part),
+		cmocka_unit_test(test_device_repart_last),
 		cmocka_unit_test(test_device_get_fname),
 		cmocka_unit_test(test_device_get_ptable_type),
 		cmocka_unit_test(test_device_get_sector_sz),
