@@ -928,12 +928,6 @@ uprov_device_repart_last (struct uprov_device *device,
 		return -1;
 	}
 
-	/* Protects MBR & GPT sectors from being wiped */
-	fdisk_enable_bootbits_protection(fdisk.ctx, 1);
-	fdisk_partition_size_explicit(fdisk.part, 1);
-	fdisk_partition_start_follow_default(fdisk.part, 0);
-	fdisk_partition_end_follow_default(fdisk.part, 0);
-
 	if ((uint8_t)UDO_STRTOU(device->ptable_type) != IS_GPT) {
 		for (p=0;p<device->part_count;p++) {
 			if (device->parts[p].extended) {
