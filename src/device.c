@@ -890,7 +890,7 @@ uprov_device_repart_last (struct uprov_device *device,
                           const uint32_t ask_type)
 {
 	int err;
-	size_t part_index;
+	size_t part_index = 0, p;
 	uint64_t total_sectors = 0;
 	struct p_device_fdisk fdisk;
 
@@ -929,14 +929,34 @@ uprov_device_repart_last (struct uprov_device *device,
 	}
 
 	/* Protects MBR & GPT sectors from being wiped */
-	part_index = device->part_count - 1;
 	fdisk_enable_bootbits_protection(fdisk.ctx, 1);
-	fdisk_partition_get_max_size(fdisk.ctx, part_index, &total_sectors);
-
-	/* Defaults */
 	fdisk_partition_size_explicit(fdisk.part, 1);
-	fdisk_partition_set_size(fdisk.part, total_sectors);
+	fdisk_partition_start_follow_default(fdisk.part, 0);
+	fdisk_partition_end_follow_default(fdisk.part, 0);
 
+	if ((uint8_t)UDO_STRTOU(device->ptable_type) != IS_GPT) {
+		for (p=0;p<device->part_count;p++) {
+			if (device->parts[p].extended) {
+				part_index = p;
+				break;
+			}
+		}
+
+		fdisk_partition_get_max_size(fdisk.ctx, part_index, &total_sectors);
+		fdisk_partition_set_size(fdisk.part, total_sectors);
+		err = fdisk_set_partition(fdisk.ctx, part_index, fdisk.part);
+		if (err) {
+			udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
+					  "fdisk_set_partition: failed " \
+					  "to resize extended partition '%d'", \
+					  part_index+1);
+			return -1;
+		}
+	}
+
+	part_index = device->part_count - 1;
+	fdisk_partition_get_max_size(fdisk.ctx, part_index, &total_sectors);
+	fdisk_partition_set_size(fdisk.part, total_sectors);
 	err = fdisk_set_partition(fdisk.ctx, part_index, fdisk.part);
 	if (err) {
 		udo_log_set_error(device, UDO_LOG_ERR_UNCOMMON, \
