@@ -53,6 +53,9 @@ static int
 handle_file_config (struct uprov_cmdline *cmdline);
 
 static int
+handle_file_resize_last (struct uprov_cmdline *cmdline);
+
+static int
 handle_file_config_size (struct uprov_cmdline *cmdline);
 
 /***********************************
@@ -83,7 +86,7 @@ main (const int argc,
 			break;
 
 		case UPROV_CMDLINE_FLAG_FILE_RESIZE_LAST:
-			udo_log_print(UDO_LOG_INFO, "Passed --file and --resize-last flags\n");
+			ret = handle_file_resize_last(cmdline);
 			break;
 
 		case UPROV_CMDLINE_FLAG_FILE_CONFIG_SIZE:
@@ -141,6 +144,34 @@ handle_file_config (struct uprov_cmdline *cmdline)
 
 	udo_file_ops_destroy(flops, 0);
 	uprov_device_destroy(device);
+
+	return 0;
+}
+
+
+static int
+handle_file_resize_last (struct uprov_cmdline *cmdline)
+{
+	int err = -1;
+	const char *part_file = NULL;
+	struct uprov_device *device = NULL;
+	uint32_t ask_type = FDISK_ASKTYPE_NONE;
+
+	part_file = uprov_cmdline_get_part_file(cmdline);
+	device = uprov_device_create(NULL, part_file, ask_type);
+	if (!device)
+		return 1;
+
+	err = uprov_device_repart_last(device, ask_type);
+	if (err == -1) {
+		udo_log_error("%s\n", udo_log_get_error(device));
+		uprov_device_destroy(device);
+		return 1;
+	}
+
+	uprov_device_destroy(device);
+
+	udo_log_print_success("Successfully resized last partition\n");
 
 	return 0;
 }
