@@ -138,12 +138,11 @@ uprov_device_repart_part (struct uprov_device *device,
 
 
 /*
- * @brief Resize last partition sectors
- *        to the end of the disk.
+ * @brief Resize last partition sectors to the end of the disk.
  *
- * @param device      - Pointer to a valid struct uprov_device.
- * @param ask_type    - Must pass an enum fdisk_ask_type enumerator.
- *                      Used for libfdisk debug output.
+ * @param device   - Pointer to a valid struct uprov_device.
+ * @param ask_type - Must pass an enum fdisk_ask_type enumerator.
+ *                   Used for libfdisk debug output.
  *
  * @returns
  *	on success: 0
