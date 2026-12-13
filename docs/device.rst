@@ -34,6 +34,7 @@ Functions
 1. :c:func:`uprov_device_create`
 #. :c:func:`uprov_device_repart_wholedisk`
 #. :c:func:`uprov_device_repart_part`
+#. :c:func:`uprov_device_repart_last`
 #. :c:func:`uprov_device_get_fname`
 #. :c:func:`uprov_device_get_ptable_type`
 #. :c:func:`uprov_device_get_sector_sz`
@@ -302,6 +303,31 @@ uprov_device_repart_part
 		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
 		* - part_string
 		  - | String used to determine how to repartition disk.
+		* - ask_type
+		  - | Must pass an `enum fdisk_ask_type`_ enumerator.
+		    | Used for libfdisk debug output.
+
+	Returns:
+		| **on success:** 0
+		| **on failure:** -1
+
+=========================================================================================================================================
+
+========================
+uprov_device_repart_last
+========================
+
+.. c:function:: int uprov_device_repart_last(struct uprov_device *device, const uint32_t ask_type);
+
+| Resize last partition sectors to the end of the disk.
+
+	.. list-table::
+		:header-rows: 1
+
+		* - Param
+		  - Decription
+		* - device
+		  - | Pointer to a valid ``struct`` :c:struct:`uprov_device`.
 		* - ask_type
 		  - | Must pass an `enum fdisk_ask_type`_ enumerator.
 		    | Used for libfdisk debug output.
