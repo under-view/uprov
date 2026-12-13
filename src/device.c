@@ -946,6 +946,8 @@ uprov_device_repart_last (struct uprov_device *device,
 					  part_index+1);
 			return -1;
 		}
+
+		device->parts[part_index].size_sector = total_sectors;
 	}
 
 	part_index = device->part_count - 1;
@@ -960,6 +962,8 @@ uprov_device_repart_last (struct uprov_device *device,
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
+
+	device->parts[part_index].size_sector = total_sectors;
 
 	err = fdisk_write_disklabel(fdisk.ctx);
 	if (err < 0) {
