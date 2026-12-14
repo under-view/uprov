@@ -6,6 +6,7 @@ uprov Documentation
 	:caption: Getting Started
 
 	build
+	usage
 
 .. toctree::
 	:maxdepth: 3
