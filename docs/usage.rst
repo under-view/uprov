@@ -9,6 +9,7 @@ Print Help & Usage
 .. code-block:: bash
 
 	$ uprov
+	$ uprov -h
 	$ uprov --help
 
 Create New Partitioned File
@@ -21,13 +22,13 @@ Create New Partitioned File
 
 .. code-block:: bash
 
+	$ uprov -f some-file.img -c part-file.txt -s 512M
 	$ uprov --file some-file.img --config part-file.txt --size 16G
-	$ uprov --file some-file.img --config part-file.txt --size 512M
 
 Resize Final Partition
 ~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
-	$ uprov --file some-file.img --resize-last
-	$ uprov --file some-file.img -r
+	$ uprov -f /dev/sda -r
+	$ uprov --file /dev/sda --resize-last
