@@ -23,3 +23,11 @@ Create New Partitioned File
 
 	$ uprov --file some-file.img --config part-file.txt --size 16G
 	$ uprov --file some-file.img --config part-file.txt --size 512M
+
+Resize Final Partition
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: bash
+
+	$ uprov --file some-file.img --resize-last
+	$ uprov --file some-file.img -r
