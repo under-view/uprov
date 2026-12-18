@@ -133,7 +133,6 @@ struct p_device_fdisk
 	struct fdisk_table     *table;
 	struct fdisk_partition *part;
 	struct fdisk_parttype  *parttype;
-	uint8_t                dev_assign;
 };
 
 
@@ -163,7 +162,7 @@ p_device_fdisk_destroy (struct p_device_fdisk *fdisk)
 	}
 
 	if (fdisk->ctx) {
-		if (fdisk->dev_assign)
+		if (fdisk_get_devfd(fdisk->ctx) >= 0)
 			fdisk_deassign_device(fdisk->ctx, 1);
 		fdisk_unref_context(fdisk->ctx);
 		fdisk->ctx = NULL;
@@ -267,8 +266,6 @@ p_device_create_with_fdisk (struct uprov_device *device,
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
-
-	fdisk.dev_assign = 1;
 
 	lb = fdisk_get_label(fdisk.ctx, NULL);
 	if (!lb) {
@@ -703,8 +700,6 @@ uprov_device_repart_wholedisk (struct uprov_device *device,
 		p_device_fdisk_destroy(&fdisk);
 		return -1;
 	}
-
-	fdisk.dev_assign = 1;
 
 	gpt = UDO_STRTOU(device->ptable_type);
 
