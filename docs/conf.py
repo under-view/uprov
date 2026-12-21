@@ -6,10 +6,36 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import os
+import subprocess
+from pathlib import Path
+
 project = 'uprov'
 copyright = '2026-2027, Underview LLC'
 author = 'Underview LLC'
 release = '0.0.1'
+
+# -- Generate Doxygen XML automatically on build (useful for ReadTheDocs / CI) --------
+def gen_doxygen_xml(app):
+    doxyfile_input = Path('%s/Doxyfile.in' % (app.srcdir))
+    doxyfile_output = Path('%s/Doxyfile' % (app.outdir))
+
+    replace_values = {
+        "@PROJECT_NAME@" : '%s' % (project),
+        "@XML_OUTPUT@" : '%s' % (app.outdir),
+        "@PROJECT_ROOT@" : '%s/..' % (app.srcdir),
+    }
+
+    data = doxyfile_input.read_text(encoding="utf-8")
+
+    for key, value in replace_values.items():
+        data = data.replace(key, value)
+
+    doxyfile_output.write_text(data, encoding="utf-8")
+    subprocess.run(["doxygen", "Doxyfile"], cwd=app.outdir, check=True)
+
+def setup(app):
+    app.connect("builder-inited", gen_doxygen_xml)
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
