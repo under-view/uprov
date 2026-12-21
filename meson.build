@@ -85,9 +85,11 @@ endif
 if get_option('docs')
   docs_dir = src_root_dir + '/docs'
   docs_build_dir = build_root_dir + '/docs'
+
+  doxygen = find_program('doxygen', required: true)
   sphinx = find_program('sphinx-build-5', 'sphinx-build', required: true)
 
-  if sphinx.found()
+  if doxygen.found() and sphinx.found()
     subdir('docs')
     custom_target('docs',
                   command: [sphinx, '-W', '-b', 'html', docs_dir, '@OUTPUT@'],
