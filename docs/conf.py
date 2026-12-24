@@ -6,9 +6,6 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-import subprocess
-from pathlib import Path
-
 project = 'uprov'
 copyright = '2026-2027, Underview LLC'
 author = 'Underview LLC'
@@ -16,13 +13,18 @@ release = '0.0.1'
 
 # -- Generate Doxygen XML automatically on build (useful for ReadTheDocs / CI) --------
 def gen_doxygen_xml(app):
+    import os
+    import subprocess
+    from pathlib import Path
+
+    src_folder = Path(app.srcdir).resolve().parent
     doxyfile_input = Path('%s/Doxyfile.in' % (app.srcdir))
     doxyfile_output = Path('%s/Doxyfile' % (app.outdir))
 
     replace_values = {
-        "@PROJECT_NAME@" : '%s' % (project),
-        "@XML_OUTPUT@" : '%s' % (app.outdir),
-        "@PROJECT_ROOT@" : '%s/..' % (app.srcdir),
+        "@PROJECT_NAME@" : f'{project}',
+        "@PROJECT_ROOT@" : f'{src_folder}',
+        "@OUTPUT_DIRECTORY@" : f'{app.outdir}',
     }
 
     data = doxyfile_input.read_text(encoding="utf-8")
@@ -32,6 +34,13 @@ def gen_doxygen_xml(app):
 
     doxyfile_output.write_text(data, encoding="utf-8")
     subprocess.run(["doxygen", "Doxyfile"], cwd=app.outdir, check=True)
+
+    # -- Integrate Doxygen XML file -------------------------------------------------
+    app.config.breathe_projects = {
+        f'{project}': os.path.join(app.outdir, 'xml')
+    }
+
+    app.config.breathe_default_project = f'{project}'
 
 def setup(app):
     app.connect("builder-inited", gen_doxygen_xml)
@@ -87,6 +96,7 @@ try:
         'sticky_navigation': False,
     }
 except ImportError:
+    import sys
     sys.stderr.write("The Sphinx sphinx_rtd_theme HTML theme was not found.\
     \nPlease make sure to install the sphinx_rtd_theme Python package.\n")
     sys.exit(1)
