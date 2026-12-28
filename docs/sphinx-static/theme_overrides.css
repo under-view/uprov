@@ -103,13 +103,12 @@ div.highlight {
 	background: #444;
 }
 
-h1, h2, h3, h4, h5, h6,
-a, p.caption {
+h1, h2, h3, h4, h5, h6 {
 	color: #B67736 !important;
 }
 
 a:hover {
-	color: #ee652b !important;
+	color: #0b9fff !important;
 }
 
 .rst-content div[class^=highlight],
