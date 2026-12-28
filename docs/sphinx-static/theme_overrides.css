@@ -8,4 +8,138 @@
 	 */
 
 	.wy-nav-content{ max-width: none; }
+
+}
+
+@media (prefers-color-scheme: dark) {
+	.rst-content dl:not(.docutils) dt,
+	.function dt {
+		background-color: #232323 !important;
+		border-top: 3px solid #00375b !important;
+		border-left: 3px solid #00375b !important;
+		color: #fff !important;
+		width: fit-content;
+		white-space: nowrap;
+	}
+
+	.rst-content .descname,
+	.rst-content .descclassname {
+		background-color: transparent !important;
+		color: #B67736 !important;
+	}
+
+	.rst-content .sig-param {
+		color: #ffb86c !important;
+	}
+
+	.rst-content code {
+		border: none;
+		background: #232323;
+	}
+
+	.rst-content code.xref {
+		color: #fff;
+	}
+}
+
+body,
+div.document,
+div.bodywrapper,
+div.body,
+.wy-nav-content-wrap,
+.wy-nav-content {
+	background-color: #121212 !important;
+	color: #e0e0e0 !important;
+}
+
+.wy-nav-side,
+div.highlight {
+	background: #2D2A2A69;
+	color: #F8F8F2;
+}
+
+.wy-nav-content,
+.wy-menu-vertical li.current {
+	background: #232323;
+}
+
+.wy-menu-vertical li.on a,
+.wy-menu-vertical li.current>a {
+	color: #404040;
+	background: #00375b;
+	border-color: transparent !important;
+}
+
+.wy-menu-vertical li.current ul {
+	display: block;
+	border-color: transparent !important;
+}
+
+.wy-menu-vertical li.current a {
+	color: #f8f8f8;
+	border-color: transparent;
+}
+
+.wy-menu-vertical li.current a:hover {
+	background: #444;
+}
+
+.wy-menu-vertical li.current > a button.toctree-expand {
+	color: #fff;
+}
+
+.wy-side-nav-search,
+.wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a,
+.wy-menu-vertical li.toctree-l3.current li.toctree-l4 > a {
+	background: #00375b;
+}
+
+.wy-menu-vertical li.toctree-l2.current > a:hover,
+.wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a:hover,
+.wy-menu-vertical li.toctree-l3.current li.toctree-l4 > a:hover {
+	color: inherit;
+	background-color: inherit;
+	background: #444;
+}
+
+h1, h2, h3, h4, h5, h6,
+a, p.caption {
+	color: #B67736 !important;
+}
+
+a:hover {
+	color: #ee652b !important;
+}
+
+.rst-content div[class^=highlight],
+.rst-content pre.literal-block {
+	margin: 1em 0;
+	border: 10px solid transparent;
+	border-radius: 25px;
+	background-clip: padding-box;
+}
+
+/* Table caption */
+.rst-content table.docutils caption {
+	color: #fff;
+}
+
+/* Header row styling */
+table.docutils thead th {
+	background-color: #B67736;
+	color: #fff;
+	font-weight: 600;
+	text-align: left;
+	padding: 10px 14px;
+	border-bottom: 2px solid #d0d7de;
+}
+
+/* Alternating row striping */
+table.docutils tbody tr:nth-child(even) {
+	background-color: #232323;
+}
+
+.rst-content table.docutils:not(.field-list) tr:nth-child(odd) td {
+	background-color: #00375b;
 }
