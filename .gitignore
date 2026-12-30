@@ -60,3 +60,6 @@ dkms.conf
 # Potential uprov generated file
 *.img
 *.IMG
+
+# Ignore python module output
+__pycache__
