@@ -1,5 +1,5 @@
-sphinx>=7.2.6
-sphinx_rtd_theme>=2.0.0
+sphinx>=9.2.0
+sphinx_rtd_theme>=3.1.1
 readthedocs-sphinx-search>=0.3.2
-docutils==0.20.1
-breathe
+docutils>=0.23.2
+breathe>=5.1.0
